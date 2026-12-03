@@ -115,6 +115,17 @@ class VersionTests: XCTestCase {
         XCTAssertEqual(Version(0,9,21, pre: [], build: ["1011"]), Version("0.9.21+1011"))
     }
 
+    func testHyphenInBuildMetadata() {
+        // hyphens are valid in build metadata identifiers (semver.org #10)
+        XCTAssertEqual(Version("1.0.0+build-1"),
+            Version(1,0,0, pre: [], build: ["build-1"]))
+        XCTAssertEqual(Version("1.0.0+20130313144700-abc")?.description, "1.0.0+20130313144700-abc")
+        XCTAssertEqual(Version("1.0.0-beta+exp-sha.5114f85"),
+            Version(1,0,0, pre: ["beta"], build: ["exp-sha", "5114f85"]))
+        XCTAssertEqual(Version("1.0.0-beta+exp-sha.5114f85")?.buildMetadataIdentifiers, ["exp-sha", "5114f85"])
+        XCTAssertEqual(Version("1.0.0+a-b")?.prereleaseIdentifiers, [])
+    }
+
     func testComparable() {
         do {
             let v1 = Version(1,2,3)
