@@ -77,8 +77,9 @@ extension Version: LosslessStringConvertible {
     #else
         //NOTE code duplicated in self.init(internal:); no other way to support Swift 4.2
 
-        let prereleaseStartIndex = string.firstIndex(of: "-")
         let metadataStartIndex = string.firstIndex(of: "+")
+        // hyphens after the first “+” belong to the build metadata
+        let prereleaseStartIndex = string.prefix(upTo: metadataStartIndex ?? string.endIndex).firstIndex(of: "-")
 
         let requiredEndIndex = prereleaseStartIndex ?? metadataStartIndex ?? string.endIndex
         let requiredCharacters = string.prefix(upTo: requiredEndIndex)
@@ -115,8 +116,9 @@ extension Version: LosslessStringConvertible {
     private init?<S: StringProtocol>(internal string: S) {
         //NOTE code duplicated in self.init(_:); no other way to support Swift 4.2
 
-        let prereleaseStartIndex = string.firstIndex(of: "-")
         let metadataStartIndex = string.firstIndex(of: "+")
+        // hyphens after the first “+” belong to the build metadata
+        let prereleaseStartIndex = string.prefix(upTo: metadataStartIndex ?? string.endIndex).firstIndex(of: "-")
 
         let requiredEndIndex = prereleaseStartIndex ?? metadataStartIndex ?? string.endIndex
         let requiredCharacters = string.prefix(upTo: requiredEndIndex)
