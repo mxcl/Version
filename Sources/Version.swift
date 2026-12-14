@@ -203,8 +203,9 @@ private func isNumericIdentifier<S: StringProtocol>(_ string: S) -> Bool {
 }
 
 private func isIdentifier<S: StringProtocol>(_ string: S) -> Bool {
-    return !string.isEmpty && string.utf8.allSatisfy {
-        ($0 >= 0x30 && $0 <= 0x39) || ($0 >= 0x41 && $0 <= 0x5A) || ($0 >= 0x61 && $0 <= 0x7A) || $0 == 0x2D
+    guard !string.isEmpty else { return false }
+    return string.utf8.allSatisfy { (byte: UInt8) -> Bool in
+        (byte >= 0x30 && byte <= 0x39) || (byte >= 0x41 && byte <= 0x5A) || (byte >= 0x61 && byte <= 0x7A) || byte == 0x2D
     }
 }
 
