@@ -126,6 +126,34 @@ class VersionTests: XCTestCase {
         XCTAssertEqual(Version("1.0.0+a-b")?.prereleaseIdentifiers, [])
     }
 
+    func testInvalidSemanticVersions() {
+        // leading zeros (semver.org #2, #9)
+        XCTAssertNil(Version("01.1.1"))
+        XCTAssertNil(Version("1.01.1"))
+        XCTAssertNil(Version("1.1.01"))
+        XCTAssertNil(Version("1.2.3-0123"))
+        XCTAssertNil(Version("1.2.3-0123.0123"))
+        // empty identifiers (semver.org #9, #10)
+        XCTAssertNil(Version("1.0.0-"))
+        XCTAssertNil(Version("1.0.0+"))
+        XCTAssertNil(Version("1.0.0-+"))
+        XCTAssertNil(Version("1.0.0-alpha.."))
+        XCTAssertNil(Version("1.0.0-alpha..1"))
+        XCTAssertNil(Version("1.1.2+.123"))
+        // characters outside [0-9A-Za-z-] (semver.org #9, #10)
+        XCTAssertNil(Version("1.0.0-alpha_beta"))
+        XCTAssertNil(Version("9.8.7+meta+meta"))
+        XCTAssertNil(Version("9.8.7-whatever+meta+meta"))
+
+        XCTAssertEqual(Version("1.0.0-0A.is.legal")?.prereleaseIdentifiers, ["0A", "is", "legal"])
+        XCTAssertEqual(Version("1.0.0-alpha0.valid")?.description, "1.0.0-alpha0.valid")
+        XCTAssertEqual(Version("1.0.0-0.3.7")?.prereleaseIdentifiers, ["0", "3", "7"])
+        XCTAssertEqual(Version("1.0.0+0.build.1-rc.10000aaa-kk-0.1")?.buildMetadataIdentifiers,
+            ["0", "build", "1-rc", "10000aaa-kk-0", "1"])
+        XCTAssertEqual(Version("1.2.3----RC-SNAPSHOT.12.9.1--.12+788")?.description,
+            "1.2.3----RC-SNAPSHOT.12.9.1--.12+788")
+    }
+
     func testComparable() {
         do {
             let v1 = Version(1,2,3)
