@@ -77,6 +77,8 @@ extension Version: LosslessStringConvertible {
     #else
         //NOTE code duplicated in self.init(internal:); no other way to support Swift 4.2
 
+        guard isValidSemanticVersion(string) else { return nil }
+
         let metadataStartIndex = string.firstIndex(of: "+")
         // hyphens after the first “+” belong to the build metadata
         let prereleaseStartIndex = string.prefix(upTo: metadataStartIndex ?? string.endIndex).firstIndex(of: "-")
@@ -115,6 +117,8 @@ extension Version: LosslessStringConvertible {
 
     private init?<S: StringProtocol>(internal string: S) {
         //NOTE code duplicated in self.init(_:); no other way to support Swift 4.2
+
+        guard isValidSemanticVersion(string) else { return nil }
 
         let metadataStartIndex = string.firstIndex(of: "+")
         // hyphens after the first “+” belong to the build metadata
@@ -157,6 +161,51 @@ extension Version: LosslessStringConvertible {
             base += "+" + buildMetadataIdentifiers.joined(separator: ".")
         }
         return base
+    }
+}
+
+/// Checks `string` against the semver.org grammar: three numeric components without leading
+/// zeros, then optional pre-release and build identifiers that are non-empty and only use
+/// `[0-9A-Za-z-]`. Numeric pre-release identifiers must not have leading zeros either.
+private func isValidSemanticVersion<S: StringProtocol>(_ string: S) -> Bool {
+    let metadataStartIndex = string.firstIndex(of: "+")
+    let beforeMetadata = string.prefix(upTo: metadataStartIndex ?? string.endIndex)
+    let prereleaseStartIndex = beforeMetadata.firstIndex(of: "-")
+    let core = beforeMetadata.prefix(upTo: prereleaseStartIndex ?? beforeMetadata.endIndex)
+
+    let coreComponents = core.split(separator: ".", omittingEmptySubsequences: false)
+    guard coreComponents.count == 3, coreComponents.allSatisfy(isNumericIdentifier) else {
+        return false
+    }
+    if let start = prereleaseStartIndex {
+        let identifiers = beforeMetadata.suffix(from: beforeMetadata.index(after: start))
+            .split(separator: ".", omittingEmptySubsequences: false)
+        guard identifiers.allSatisfy({ isIdentifier($0) && (!isDigits($0) || isNumericIdentifier($0)) }) else {
+            return false
+        }
+    }
+    if let start = metadataStartIndex {
+        let identifiers = string.suffix(from: string.index(after: start))
+            .split(separator: ".", omittingEmptySubsequences: false)
+        guard identifiers.allSatisfy(isIdentifier) else {
+            return false
+        }
+    }
+    return true
+}
+
+private func isDigits<S: StringProtocol>(_ string: S) -> Bool {
+    return !string.isEmpty && string.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 }
+}
+
+private func isNumericIdentifier<S: StringProtocol>(_ string: S) -> Bool {
+    return isDigits(string) && (string.count == 1 || string.first != "0")
+}
+
+private func isIdentifier<S: StringProtocol>(_ string: S) -> Bool {
+    guard !string.isEmpty else { return false }
+    return string.utf8.allSatisfy { (byte: UInt8) -> Bool in
+        (byte >= 0x30 && byte <= 0x39) || (byte >= 0x41 && byte <= 0x5A) || (byte >= 0x61 && byte <= 0x7A) || byte == 0x2D
     }
 }
 
