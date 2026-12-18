@@ -46,10 +46,7 @@ extension Version: Comparable {
                 continue
             }
 
-            let lhsIsNumeric = !lhsPrereleaseIdentifier.isEmpty && lhsPrereleaseIdentifier.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 }
-            let rhsIsNumeric = !rhsPrereleaseIdentifier.isEmpty && rhsPrereleaseIdentifier.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 }
-
-            switch (lhsIsNumeric, rhsIsNumeric) {
+            switch (isDigits(lhsPrereleaseIdentifier), isDigits(rhsPrereleaseIdentifier)) {
                 case (true, true):
                     // Compare numerically without converting to `Int`, which overflows for long identifiers.
                     let lhsDigits = lhsPrereleaseIdentifier.drop { $0 == "0" }

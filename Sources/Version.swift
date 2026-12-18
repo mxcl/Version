@@ -194,7 +194,7 @@ private func isValidSemanticVersion<S: StringProtocol>(_ string: S) -> Bool {
     return true
 }
 
-private func isDigits<S: StringProtocol>(_ string: S) -> Bool {
+func isDigits<S: StringProtocol>(_ string: S) -> Bool {
     return !string.isEmpty && string.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 }
 }
 
