@@ -251,6 +251,23 @@ class VersionTests: XCTestCase {
         XCTAssert(!(Version(2,0,0) < Version(1,0,0)))
     }
 
+    func testPrereleaseIdentifierPrecedence() {
+        // Numeric identifiers are compared numerically, and are lower than alphanumeric identifiers,
+        // including ones that do not fit in an `Int` and ones that start with a hyphen.
+        let ordered = [
+            "0", "1", "2", "10", "9223372036854775807", "9223372036854775808",
+            "99999999999999999999", "100000000000000000000", "-", "--", "-1", "0a", "1a", "A", "alpha"
+        ]
+        for (index, lower) in ordered.enumerated() {
+            for higher in ordered[(index + 1)...] {
+                let v1 = Version("1.0.0-\(lower)")!
+                let v2 = Version("1.0.0-\(higher)")!
+                XCTAssertLessThan(v1, v2, "\(v1) should be less than \(v2)")
+                XCTAssertFalse(v2 < v1, "\(v2) should not be less than \(v1)")
+            }
+        }
+    }
+
     func testRange() {
         switch Version(1,2,4) {
         case Version(1,2,3)..<Version(2,3,4):
