@@ -46,16 +46,21 @@ extension Version: Comparable {
                 continue
             }
 
-            let typedLhsIdentifier: Any = Int(lhsPrereleaseIdentifier) ?? lhsPrereleaseIdentifier
-            let typedRhsIdentifier: Any = Int(rhsPrereleaseIdentifier) ?? rhsPrereleaseIdentifier
+            let lhsIsNumeric = !lhsPrereleaseIdentifier.isEmpty && lhsPrereleaseIdentifier.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 }
+            let rhsIsNumeric = !rhsPrereleaseIdentifier.isEmpty && rhsPrereleaseIdentifier.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 }
 
-            switch (typedLhsIdentifier, typedRhsIdentifier) {
-                case let (int1 as Int, int2 as Int): return int1 < int2
-                case let (string1 as String, string2 as String): return string1 < string2
-                case (is Int, is String): return true // Int prereleases < String prereleases
-                case (is String, is Int): return false
-            default:
-                fatalError("impossi-op")
+            switch (lhsIsNumeric, rhsIsNumeric) {
+                case (true, true):
+                    // Compare numerically without converting to `Int`, which overflows for long identifiers.
+                    let lhsDigits = lhsPrereleaseIdentifier.drop { $0 == "0" }
+                    let rhsDigits = rhsPrereleaseIdentifier.drop { $0 == "0" }
+                    if lhsDigits.count != rhsDigits.count {
+                        return lhsDigits.count < rhsDigits.count
+                    }
+                    return lhsDigits < rhsDigits
+                case (false, false): return lhsPrereleaseIdentifier < rhsPrereleaseIdentifier
+                case (true, false): return true // Numeric identifiers < alphanumeric identifiers
+                case (false, true): return false
             }
         }
 
